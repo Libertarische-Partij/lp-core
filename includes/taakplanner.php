@@ -72,6 +72,27 @@ add_action(
 	}
 );
 
+add_action(
+	'admin_post_lp_core_cron_delete',
+	static function (): void {
+		$ts   = isset( $_POST['ts'] ) ? (int) $_POST['ts'] : 0;
+		$hook = isset( $_POST['hook'] ) ? sanitize_text_field( wp_unslash( $_POST['hook'] ) ) : '';
+		check_admin_referer( 'lp_core_cron_delete_' . $ts . '_' . $hook );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Geen toegang.' );
+		}
+		$crons = _get_cron_array();
+		$done  = 0;
+		foreach ( (array) ( $crons[ $ts ][ $hook ] ?? array() ) as $event ) {
+			if ( true === wp_unschedule_event( $ts, $hook, (array) ( $event['args'] ?? array() ), true ) ) {
+				++$done;
+			}
+		}
+		wp_safe_redirect( admin_url( 'tools.php?page=lp-taakplanner&lp_msg=' . ( $done ? 'deleted' : 'notfound' ) . '&lp_hook=' . rawurlencode( $hook ) ) );
+		exit;
+	}
+);
+
 function lp_core_cron_page(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -91,7 +112,13 @@ function lp_core_cron_page(): void {
 	?>
 	<div class="wrap">
 		<h1>Geplande taken</h1>
-		<?php if ( isset( $_GET['lp_msg'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+		<?php
+		$msg = isset( $_GET['lp_msg'] ) ? sanitize_key( $_GET['lp_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 'deleted' === $msg || 'notfound' === $msg ) :
+			$hook = isset( $_GET['lp_hook'] ) ? sanitize_text_field( wp_unslash( $_GET['lp_hook'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			?>
+			<div class="notice notice-<?php echo 'deleted' === $msg ? 'success' : 'warning'; ?>"><p><?php echo esc_html( 'deleted' === $msg ? 'Taak ' . $hook . ' is uit de planning gehaald.' : 'Taak ' . $hook . ' stond niet (meer) op dat tijdstip in de planning.' ); ?></p></div>
+		<?php elseif ( 'ok' === $msg || 'nok' === $msg ) : ?>
 			<div class="notice notice-<?php echo 'ok' === $_GET['lp_msg'] ? 'success' : 'warning'; // phpcs:ignore ?>"><p><?php echo 'ok' === $_GET['lp_msg'] ? 'De taakplanner is opnieuw gestart. Ververs deze pagina over een minuut.' : 'De taakplanner kon niet worden gestart (waarschijnlijk uitgeschakeld of al bezig).'; // phpcs:ignore ?></p></div>
 		<?php endif; ?>
 		<p>WordPress voert hiermee onder andere de rondes van LP Video en LP Aggregate uit.</p>
@@ -105,10 +132,22 @@ function lp_core_cron_page(): void {
 		<?php if ( $overdue ) : ?>
 			<h2>Achterstallig</h2>
 			<table class="widefat striped" style="max-width:900px">
-				<thead><tr><th>Gepland voor</th><th>Taak</th></tr></thead>
+				<thead><tr><th>Gepland voor</th><th>Taak</th><th style="width:120px"></th></tr></thead>
 				<tbody>
 				<?php foreach ( array_slice( $overdue, 0, 40 ) as $row ) : ?>
-					<tr><td><?php echo esc_html( $fmt( $row[0] ) ); ?></td><td><code><?php echo esc_html( $row[1] ); ?></code></td></tr>
+					<tr>
+						<td><?php echo esc_html( $fmt( $row[0] ) ); ?></td>
+						<td><code><?php echo esc_html( $row[1] ); ?></code></td>
+						<td>
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Taak <?php echo esc_js( $row[1] ); ?> uit de planning halen?');">
+								<input type="hidden" name="action" value="lp_core_cron_delete">
+								<input type="hidden" name="ts" value="<?php echo (int) $row[0]; ?>">
+								<input type="hidden" name="hook" value="<?php echo esc_attr( $row[1] ); ?>">
+								<?php wp_nonce_field( 'lp_core_cron_delete_' . (int) $row[0] . '_' . $row[1] ); ?>
+								<button type="submit" class="button-link button-link-delete">Verwijderen</button>
+							</form>
+						</td>
+					</tr>
 				<?php endforeach; ?>
 				</tbody>
 			</table>
