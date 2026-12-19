@@ -39,18 +39,17 @@ function lp_core_settings_fields(): array {
 			'lp_social_instagram_url' => array( 'Instagram', 'url', true ),
 			'lp_social_youtube_url'   => array( 'YouTube', 'url', true ),
 		),
-		'Footer' => array(
-			'lp_footer_logo_id'                => array( 'Logo in de footer', 'image', true ),
-			'lp_footer_logo_subtext'           => array( 'Tekst onder logo', 'textarea', true ),
-			'lp_footer_newsletter_form_title'  => array( 'Titel blok Libertair Perspectief', 'text', true ),
-			'lp_footer_newsletter_form_text'   => array( 'Tekst blok Libertair Perspectief', 'html', true ),
-		),
 		"Pagina's" => array(
 			'lp_pages_donate_page_id'         => array( 'Doneerpagina', 'page', true ),
 			'lp_pages_become_member_page_id'  => array( 'Lid worden-pagina', 'page', true ),
 			'lp_pages_standpoints_page_id'    => array( 'Standpuntenpagina', 'page', true ),
 			'lp_pages_calendar_page_id'       => array( 'Evenementenpagina', 'page', true ),
 			'lp_pages_youtube_videos_page_id' => array( "Video'spagina", 'page', true ),
+			'lp_pages_video_overview_page_id' => array( "Video's en shorts-pagina", 'page', true ),
+			'lp_pages_get_active_page_id'     => array( 'Word actief-pagina', 'page', true ),
+			'lp_pages_candidate_page_id'      => array( 'Kandidaat worden-pagina', 'page', true ),
+			'lp_pages_elections_page_id'      => array( 'Verkiezingenpagina', 'page', true ),
+			'lp_pages_members_decide_page_id' => array( 'De leden beslissen-pagina', 'page', true ),
 		),
 		'Loginpagina' => array(
 			'lp_login_page_logo_id'       => array( 'Logo', 'image', false ),
