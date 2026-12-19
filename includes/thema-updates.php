@@ -18,6 +18,19 @@ function lp_core_theme_release(): ?array {
 	if ( is_array( $cached ) ) {
 		return $cached['version'] ? $cached : null;
 	}
+	// Eerst via de gewone GitHub-pagina (geen API-limiet), anders via de API.
+	$head = wp_remote_head( 'https://github.com/' . LP_CORE_THEME_REPO . '/releases/latest', array( 'redirection' => 0, 'timeout' => 10, 'user-agent' => 'stemlp.nl-wordpress' ) );
+	$loc  = is_wp_error( $head ) ? '' : (string) wp_remote_retrieve_header( $head, 'location' );
+	if ( preg_match( '~/releases/tag/([^/?#]+)$~', $loc, $m ) ) {
+		$tag = rawurldecode( $m[1] );
+		$out = array(
+			'version' => ltrim( $tag, 'vV' ),
+			'url'     => 'https://github.com/' . LP_CORE_THEME_REPO . '/releases/tag/' . rawurlencode( $tag ),
+			'package' => 'https://github.com/' . LP_CORE_THEME_REPO . '/releases/download/' . rawurlencode( $tag ) . '/' . LP_CORE_THEME_SLUG . '.zip',
+		);
+		set_site_transient( $key, $out, 6 * HOUR_IN_SECONDS );
+		return $out;
+	}
 	$res  = wp_remote_get(
 		'https://api.github.com/repos/' . LP_CORE_THEME_REPO . '/releases/latest',
 		array( 'timeout' => 10, 'headers' => array( 'Accept' => 'application/vnd.github+json', 'User-Agent' => 'stemlp.nl-wordpress' ) )
