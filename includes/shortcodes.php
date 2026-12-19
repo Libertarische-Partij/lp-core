@@ -63,7 +63,9 @@ add_shortcode(
 			// Oranje datumblok op de foto
 			$badge = lp_core_date_badge( (string) tribe_get_start_date( $event, false, 'j' ), (string) tribe_get_start_date( $event, false, 'M' ) );
 			$after = $venue ? '<p class="lp-card__text lp-card__venue">' . esc_html( $venue ) . '</p>' : '';
-			$html .= lp_core_card( $url, $image . $badge, get_the_title( $event ), esc_html( $when ), 'lp-card--event lp-card--boxed', $after, (int) $atts['kop'] );
+			$iso   = (string) tribe_get_start_date( $event, false, $allday ? 'Y-m-d' : 'Y-m-d\\TH:i' );
+			$meta  = '<time datetime="' . esc_attr( $iso ) . '">' . esc_html( $when ) . '</time>';
+			$html .= lp_core_card( $url, $image . $badge, get_the_title( $event ), $meta, 'lp-card--event lp-card--boxed', $after, (int) $atts['kop'] );
 		}
 		return $html . '</div>';
 	}
@@ -210,7 +212,8 @@ add_shortcode(
 		$tel  = static fn( string $n ): string => 'tel:' . preg_replace( '/[^0-9+]/', '', $n );
 
 		$html  = '<div class="lp-contact">';
-		$html .= '<address><strong>' . esc_html( $o( 'lp_contact_company' ) ) . '</strong><br>' . esc_html( $o( 'lp_contact_street' ) ) . '<br>' . esc_html( trim( $o( 'lp_contact_zipcode' ) . ' ' . $o( 'lp_contact_city' ) ) ) . '</address>';
+		// Alle contactgegevens van de partij in één <address>, ook e-mail en telefoon.
+		$html .= '<address class="lp-contact__org"><p class="lp-contact__adres"><strong>' . esc_html( $o( 'lp_contact_company' ) ) . '</strong><br>' . esc_html( $o( 'lp_contact_street' ) ) . '<br>' . esc_html( trim( $o( 'lp_contact_zipcode' ) . ' ' . $o( 'lp_contact_city' ) ) ) . '</p>';
 		$html .= '<dl>';
 		$html .= $line( 'E-mail', $o( 'lp_contact_email' ), 'mailto:' . $o( 'lp_contact_email' ) );
 		$html .= $line( 'Telefoon', $o( 'lp_contact_landline' ), $tel( $o( 'lp_contact_landline' ) ) );
@@ -220,18 +223,18 @@ add_shortcode(
 		$html .= $line( 'KvK', $o( 'lp_contact_coc_number' ) );
 		$html .= $line( 'Btw', $o( 'lp_contact_vat_number' ) );
 		$html .= $line( 'IBAN', $o( 'lp_contact_bank' ) );
-		$html .= '</dl>';
+		$html .= '</dl></address>';
 
 		foreach ( array( 'press' => 'Perscontact', 'secretariat' => 'Secretariaat' ) as $key => $title ) {
 			$name = $o( "lp_contact_{$key}_name" );
 			if ( '' === $name ) {
 				continue;
 			}
-			$html .= '<h3>' . esc_html( $title ) . '</h3><dl>';
+			$html .= '<h3>' . esc_html( $title ) . '</h3><address><dl>';
 			$html .= $line( 'Naam', trim( $name . ( $o( "lp_contact_{$key}_job_title" ) ? ' (' . $o( "lp_contact_{$key}_job_title" ) . ')' : '' ) ) );
 			$html .= $line( 'E-mail', $o( "lp_contact_{$key}_email" ), 'mailto:' . $o( "lp_contact_{$key}_email" ) );
 			$html .= $line( 'Telefoon', $o( "lp_contact_{$key}_phone" ), $tel( $o( "lp_contact_{$key}_phone" ) ) );
-			$html .= '</dl>';
+			$html .= '</dl></address>';
 		}
 		return $html . '</div>';
 	}
