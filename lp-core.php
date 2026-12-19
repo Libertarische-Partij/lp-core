@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LP Core
  * Description:       Functies van de Libertaire Partij die los van het thema werken: LP instellingen, shortcodes voor het thema, standaardafbeeldingen en de loginpagina. Vervangt de functies uit het oude StemLP-thema.
- * Version:           1.19.1
+ * Version:           1.20.0
  * Update URI:        https://github.com/Libertarische-Partij/lp-core
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/github-updater.php'; // Updates via GitHub-releases.
 
-const LP_CORE_VERSION = '1.19.1';
+const LP_CORE_VERSION = '1.20.0';
 define( 'LP_CORE_FILE', __FILE__ );
 define( 'LP_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LP_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -47,6 +47,7 @@ require_once LP_CORE_DIR . 'includes/archief-import.php';
 require_once LP_CORE_DIR . 'includes/blocks.php';
 require_once LP_CORE_DIR . 'includes/thema-updates.php';
 require_once LP_CORE_DIR . 'includes/klassiek-blok.php';
+require_once LP_CORE_DIR . 'includes/taakplanner.php';
 
 register_activation_hook( __FILE__, 'lp_core_activate' );
 register_deactivation_hook( __FILE__, 'lp_core_deactivate' );
