@@ -47,7 +47,7 @@ add_shortcode(
 			return '';
 		}
 		lp_core_enqueue_style();
-		$atts   = shortcode_atts( array( 'count' => 3 ), $atts, 'lp_events' );
+		$atts   = shortcode_atts( array( 'count' => 3, 'kop' => 3 ), $atts, 'lp_events' );
 		$events = tribe_get_events( array( 'posts_per_page' => max( 1, absint( $atts['count'] ) ), 'start_date' => 'now' ) );
 		if ( ! $events ) {
 			return '<p class="lp-empty">Er staan op dit moment geen evenementen gepland.</p>';
@@ -63,7 +63,7 @@ add_shortcode(
 			// Oranje datumblok op de foto
 			$badge = lp_core_date_badge( (string) tribe_get_start_date( $event, false, 'j' ), (string) tribe_get_start_date( $event, false, 'M' ) );
 			$after = $venue ? '<p class="lp-card__text lp-card__venue">' . esc_html( $venue ) . '</p>' : '';
-			$html .= lp_core_card( $url, $image . $badge, get_the_title( $event ), esc_html( $when ), 'lp-card--event lp-card--boxed', $after );
+			$html .= lp_core_card( $url, $image . $badge, get_the_title( $event ), esc_html( $when ), 'lp-card--event lp-card--boxed', $after, (int) $atts['kop'] );
 		}
 		return $html . '</div>';
 	}
@@ -132,7 +132,7 @@ add_shortcode(
 			return '';
 		}
 		lp_core_enqueue_style();
-		$atts  = shortcode_atts( array( 'count' => 0, 'style' => '' ), $atts, 'lp_pijlers' );
+		$atts  = shortcode_atts( array( 'count' => 0, 'style' => '', 'kop' => 3 ), $atts, 'lp_pijlers' );
 		$boxed = 'boxed' === $atts['style'];
 		$terms = lp_core_sorted_pijlers();
 		if ( ! $terms ) {
@@ -151,7 +151,7 @@ add_shortcode(
 			}
 			$link  = get_term_link( $term );
 			$meta  = $boxed ? esc_html( sprintf( _n( '%d standpunt', '%d standpunten', (int) $term->count, 'lp-core' ), (int) $term->count ) ) : '';
-			$html .= lp_core_card( is_wp_error( $link ) ? '#' : $link, $image, $term->name, $meta, 'lp-card--pijler' . ( $boxed ? ' lp-card--boxed' : '' ), '<p class="lp-card__text">' . esc_html( $text ) . '</p>' );
+			$html .= lp_core_card( is_wp_error( $link ) ? '#' : $link, $image, $term->name, $meta, 'lp-card--pijler' . ( $boxed ? ' lp-card--boxed' : '' ), '<p class="lp-card__text">' . esc_html( $text ) . '</p>', (int) $atts['kop'] );
 		}
 		return $html . '</div>';
 	}
