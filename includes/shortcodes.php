@@ -63,7 +63,9 @@ add_shortcode(
 			// Oranje datumblok op de foto
 			$badge = lp_core_date_badge( (string) tribe_get_start_date( $event, false, 'j' ), (string) tribe_get_start_date( $event, false, 'M' ) );
 			$after = $venue ? '<p class="lp-card__text lp-card__venue">' . esc_html( $venue ) . '</p>' : '';
-			$html .= lp_core_card( $url, $image . $badge, get_the_title( $event ), esc_html( $when ), 'lp-card--event lp-card--boxed', $after, (int) $atts['kop'] );
+			$iso   = (string) tribe_get_start_date( $event, false, $allday ? 'Y-m-d' : 'Y-m-d\\TH:i' );
+			$meta  = '<time datetime="' . esc_attr( $iso ) . '">' . esc_html( $when ) . '</time>';
+			$html .= lp_core_card( $url, $image . $badge, get_the_title( $event ), $meta, 'lp-card--event lp-card--boxed', $after, (int) $atts['kop'] );
 		}
 		return $html . '</div>';
 	}
