@@ -28,7 +28,7 @@ function lp_core_theme_release(): ?array {
 			'url'     => 'https://github.com/' . LP_CORE_THEME_REPO . '/releases/tag/' . rawurlencode( $tag ),
 			'package' => 'https://github.com/' . LP_CORE_THEME_REPO . '/releases/download/' . rawurlencode( $tag ) . '/' . LP_CORE_THEME_SLUG . '.zip',
 		);
-		set_site_transient( $key, $out, 6 * HOUR_IN_SECONDS );
+		set_site_transient( $key, $out, 10 * MINUTE_IN_SECONDS );
 		return $out;
 	}
 	$res  = wp_remote_get(
@@ -52,7 +52,7 @@ function lp_core_theme_release(): ?array {
 			);
 		}
 	}
-	set_site_transient( $key, $out, $out['version'] ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
+	set_site_transient( $key, $out, $out['version'] ? 10 * MINUTE_IN_SECONDS : 30 * MINUTE_IN_SECONDS );
 	return $out['version'] ? $out : null;
 }
 
