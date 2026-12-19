@@ -84,6 +84,12 @@ function lp_core_block_defs(): array {
 			'shortcode' => 'lp_events',
 			'fields'    => array(
 				'count' => array( 'type' => 'number', 'label' => 'Aantal evenementen', 'default' => 3, 'min' => 1, 'max' => 12 ),
+				'kop'   => array(
+					'type'    => 'select',
+					'label'   => 'Kopniveau van de titels',
+					'default' => '3',
+					'options' => array( '3' => 'H3 (onder een sectiekop)', '2' => 'H2 (direct onder de paginatitel)' ),
+				),
 			),
 		),
 		'pijlers'         => array(
@@ -98,6 +104,12 @@ function lp_core_block_defs(): array {
 					'label'   => 'Weergave',
 					'default' => '',
 					'options' => array( '' => 'Foto met titel', 'boxed' => 'Kaart met tekst' ),
+				),
+				'kop'   => array(
+					'type'    => 'select',
+					'label'   => 'Kopniveau van de titels',
+					'default' => '3',
+					'options' => array( '3' => 'H3 (onder een sectiekop)', '2' => 'H2 (direct onder de paginatitel)' ),
 				),
 			),
 		),
