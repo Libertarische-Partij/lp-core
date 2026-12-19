@@ -1,0 +1,183 @@
+/* LP Core — opmaak van de shortcode-onderdelen. Kleuren komen uit het thema (theme.json) als die er zijn. */
+.lp-grid {
+	display: grid;
+	gap: 2rem 30px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin-block: 2rem;
+}
+@media (max-width: 1024px) { .lp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .lp-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* WordPress' automatische alinea-opmaak zet soms lege <p>'s tussen afbeelding en tekst; die verbergen */
+.lp-card > p:empty, .lp-grid > p:empty { display: none; }
+.lp-card { display: flex; flex-direction: column; }
+.lp-card__image { display: block; overflow: hidden; background: var(--wp--preset--color--accent-5, #f2f2f2); box-shadow: var(--wp--preset--shadow--lp-hard, 8px 8px 0 #222); }
+.lp-card__image img { display: block; width: 100%; height: 250px; object-fit: cover; }
+.lp-card--pijler .lp-card__image img { height: 256px; }
+.lp-card__body { padding-top: 30px; text-align: center; }
+.lp-card__meta { font-size: 1rem; color: var(--wp--preset--color--contrast, #222); }
+.lp-card__title { margin: 0; padding: 4px 16px; font-size: 1rem !important; font-weight: 900; line-height: 1.2; text-transform: uppercase; color: var(--wp--preset--color--contrast, #222); }
+.lp-card__title a { color: inherit; text-decoration: none; }
+.lp-card__title a:hover, .lp-card__title a:focus { text-decoration: underline; }
+.lp-card__text { margin: 10px 0 0; }
+.lp-card__text--muted { color: var(--wp--preset--color--accent-4, #686868); }
+.lp-card__quote { margin: .75rem 0 0; font-style: italic; }
+.lp-card__more { margin-top: .75rem; text-align: left; }
+.lp-card__more summary { cursor: pointer; font-weight: 600; text-align: center; }
+
+/* Pijlers: tekst dicht op de eigen afbeelding, meer ruimte tussen de rijen */
+.lp-grid--pijlers { row-gap: 3.5rem; }
+.lp-card--pijler .lp-card__body { padding-top: 20px; }
+.lp-card--pijler .lp-card__title { padding: 0 8px; }
+.lp-card--pijler .lp-card__text { margin-top: 6px; }
+.lp-empty { text-align: center; }
+
+
+.lp-pagination { margin-top: 2rem; display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+.lp-pagination .page-numbers { padding: .5rem .9rem; border: 1px solid currentColor; text-decoration: none; }
+.lp-pagination .page-numbers.current { background: var(--wp--preset--color--accent-3, #03254c); border-color: var(--wp--preset--color--accent-3, #03254c); color: #fff; }
+
+.lp-contact address { font-style: normal; margin-bottom: 1rem; }
+.lp-contact dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+.lp-contact dt { font-weight: 600; }
+.lp-contact dd { margin: 0; }
+.lp-contact h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+
+.lp-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.lp-menu a { color: inherit; text-decoration: none; }
+.lp-menu a:hover, .lp-menu a:focus { text-decoration: underline; }
+
+.lp-header-buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
+.lp-term-icon { margin: 0 0 1.5rem; }
+.lp-term-icon img { width: 100%; height: auto; max-height: 360px; object-fit: cover; }
+
+/* Tekst die op de pijler-afbeelding zweeft. Positie per pijler via --lp-x/--lp-y (0–100):
+   left/top = X%/Y% en translate(-X%, -Y%) houdt de tekst altijd binnen de afbeelding. */
+.lp-card__image, .lp-term-icon { position: relative; }
+.lp-overlay { position: absolute; inset: 6%; pointer-events: none; }
+.lp-overlay__text {
+	position: absolute;
+	left: calc(var(--lp-x, 50) * 1%);
+	top: calc(var(--lp-y, 0) * 1%);
+	transform: translate(calc(var(--lp-x, 50) * -1%), calc(var(--lp-y, 0) * -1%));
+	width: max-content;
+	max-width: 100%;
+	padding: 10px 18px;
+	background: #fff;
+	color: var(--wp--preset--color--contrast, #222);
+	box-shadow: var(--wp--preset--shadow--lp-hard-small, 4px 4px 0 #222);
+	font-size: clamp(1.05rem, .9rem + .6vw, 1.35rem);
+	font-weight: 900;
+	line-height: 1.15;
+	text-align: center;
+	text-transform: uppercase;
+}
+.lp-overlay__text u { text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.lp-term-icon .lp-overlay__text { font-size: clamp(1.4rem, 1rem + 1.6vw, 2.25rem); padding: 15px 35px; box-shadow: var(--wp--preset--shadow--lp-hard, 8px 8px 0 #222); }
+
+/* Kaarten met kader (evenementen en video's): oranje datumblok op de foto en een witte
+   tekstkaart die over de foto valt. In een rij zijn de kaarten op desktop even hoog. */
+.lp-grid--events, .lp-grid--videos, .lp-grid--boxed { row-gap: 3rem; margin-top: 2.5rem; }
+.lp-card--boxed .lp-card__image { position: relative; overflow: visible; }
+.lp-card--boxed .lp-card__image img { height: 300px; }
+.lp-date-badge {
+	position: absolute;
+	top: -12px;
+	left: -12px;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 64px;
+	padding: 8px 10px 7px;
+	background: var(--wp--preset--color--accent-1, #f6921a);
+	color: #fff;
+	box-shadow: var(--wp--preset--shadow--lp-hard-small, 4px 4px 0 #222);
+	font-weight: 900;
+	line-height: 1;
+	text-transform: uppercase;
+}
+.lp-date-badge__day { font-size: 1.9rem; letter-spacing: -.02em; }
+.lp-date-badge__month { margin-top: 4px; font-size: .8rem; letter-spacing: .08em; }
+.lp-card--boxed { height: 100%; }
+.lp-card--boxed .lp-card__body {
+	flex: 1;
+	position: relative;
+	z-index: 1;
+	margin: -64px 18px 0;
+	padding: 16px 20px 18px;
+	background: #fff;
+	box-shadow: var(--wp--preset--shadow--lp-hard, 8px 8px 0 #222);
+	text-align: left;
+	transition: transform .15s ease;
+}
+.lp-card--boxed:hover .lp-card__body, .lp-card--boxed:focus-within .lp-card__body { transform: translate(-2px, -2px); }
+.lp-card--boxed .lp-card__meta { font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--wp--preset--color--accent-2, #0071cf); }
+.lp-card--boxed .lp-card__title { margin-top: 6px; padding: 0; font-size: 1.05rem !important; }
+.lp-card--boxed .lp-card__venue { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .95rem; color: var(--wp--preset--color--accent-4, #686868); }
+.lp-card--boxed .lp-card__venue::before {
+	content: "";
+	flex: none;
+	width: 14px;
+	height: 14px;
+	background: var(--wp--preset--color--accent-1, #f6921a);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Afspeelknop op video's */
+.lp-card--boxed .lp-card__excerpt { margin-top: 8px; font-size: .95rem; line-height: 1.55; color: var(--wp--preset--color--accent-4, #686868); }
+
+@media (max-width: 768px) {
+	.lp-date-badge { left: -6px; top: -8px; }
+	.lp-card--boxed .lp-card__image img { height: 240px; }
+}
+
+/* Pijlers in kaartstijl (standpuntenpagina): tekst in de witte kaart */
+.lp-card--pijler.lp-card--boxed .lp-card__body { padding: 16px 20px 18px; }
+.lp-card--pijler.lp-card--boxed .lp-card__title { padding: 0; }
+.lp-card--pijler.lp-card--boxed .lp-card__text { margin-top: 8px; font-size: .95rem; line-height: 1.55; color: var(--wp--preset--color--accent-4, #686868); }
+
+/* Kandidaten: kaarten met kader, oranje lijstnummer op de foto en uitklapbare toelichting. */
+.lp-card--kandidaat.lp-card--boxed .lp-card__image img { height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 20%; }
+.lp-kandidaat__nr .lp-date-badge__month { margin: 0 0 3px; }
+.lp-card--kandidaat .lp-card__meta { margin: 0; }
+.lp-card--kandidaat .lp-card__quote { margin: .9rem 0 0; padding: 0 0 0 12px; border-left: 4px solid var(--wp--preset--color--accent-1, #f6921a); font-size: .95rem; line-height: 1.5; color: var(--wp--preset--color--contrast, #222); }
+.lp-card--kandidaat .lp-card__quote p { margin: 0; }
+.lp-card--kandidaat .lp-card__more { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e3e3e3; }
+.lp-card--kandidaat .lp-card__more summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; text-align: left; font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--wp--preset--color--accent-3, #03254c); }
+.lp-card--kandidaat .lp-card__more summary::-webkit-details-marker { display: none; }
+.lp-card--kandidaat .lp-card__more summary::after { content: "+"; display: grid; place-items: center; flex: none; width: 26px; height: 26px; background: var(--wp--preset--color--accent-1, #f6921a); color: #fff; font-size: 1.1rem; line-height: 1; }
+.lp-card--kandidaat .lp-card__more[open] summary::after { content: "\2212"; }
+.lp-card--kandidaat .lp-card__more > :not(summary) { font-size: .95rem; line-height: 1.6; }
+
+/* ---- Verkiezingen: blokken op de Kandidaten-pagina, archief en verkiezingspagina ---- */
+.lp-verkiezing-blok + .lp-verkiezing-blok, .lp-verkiezing-archief { margin-top: 4rem; }
+.lp-verkiezing-blok__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 1.5rem; }
+.lp-verkiezing-blok__head h2 { margin: 0; }
+.lp-verkiezing-blok__sub { flex-basis: 100%; order: 3; margin: 0; font-weight: 700; color: var(--wp--preset--color--accent-2, #0071cf); }
+.lp-verkiezing-blok__link { margin-left: auto; font-weight: 700; color: var(--wp--preset--color--accent-3, #03254c); }
+.lp-verkiezing-archief__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 16px; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.lp-verkiezing-archief__list a { display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box; padding: 16px 20px; background: var(--wp--preset--color--accent-5, #f2f2f2); border-left: 6px solid var(--wp--preset--color--accent-1, #f6921a); color: var(--wp--preset--color--accent-3, #03254c); text-decoration: none; }
+.lp-verkiezing-archief__list a:hover strong { text-decoration: underline; }
+.lp-verkiezing-archief__list span { font-size: .9rem; color: var(--wp--preset--color--contrast, #222); }
+.lp-verkiezing-info { margin-bottom: 2.5rem; }
+.lp-verkiezing-info__sub { font-size: 1.15rem; font-weight: 700; color: var(--wp--preset--color--accent-2, #0071cf); }
+.lp-verkiezing-info__past { display: inline-block; padding: 6px 12px; background: var(--wp--preset--color--accent-5, #f2f2f2); border-left: 4px solid var(--wp--preset--color--accent-1, #f6921a); font-weight: 600; }
+.lp-kandidaat-lijsten { margin-top: 2.5rem; }
+/* Kandidaat zonder foto: plaatshouder in LP-kleuren, vierkant zoals de foto's */
+.lp-kandidaat__placeholder { display: grid; place-items: end center; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, var(--wp--preset--color--lp-navy-light, #053d7d), var(--wp--preset--color--accent-3, #03254c)); }
+.lp-kandidaat__placeholder svg { width: 78%; height: auto; margin-bottom: -6%; fill: rgba(255, 255, 255, .22); }
+/* Archief per jaar; verkiezingen zonder kandidatenlijst rustiger (stippellijn, geen oranje) */
+.lp-verkiezing-archief__year { margin: 2.25rem 0 0; font-size: 1.15rem; color: var(--wp--preset--color--accent-3, #03254c); }
+.lp-verkiezing-archief__year + .lp-verkiezing-archief__list { margin-top: .75rem; }
+.lp-verkiezing-archief__meta { font-weight: 600; }
+.lp-verkiezing-archief__item--zonder-lijst a { background: #fff; border: 1px dashed #b5b9c0; border-left: 6px solid #b5b9c0; }
+.lp-verkiezing-archief__item--zonder-lijst .lp-verkiezing-archief__meta { font-weight: 400; color: #646970; }
+.lp-verkiezing-info__facts { margin: .75rem 0 1rem; padding: 0; list-style: none; }
+.lp-verkiezing-info__facts li { margin: .2rem 0; }
+.lp-verkiezing-leeg { padding: 20px 24px; background: var(--wp--preset--color--accent-5, #f2f2f2); border-left: 6px solid #b5b9c0; }
+/* Links/downloads op de verkiezingspagina */
+.lp-verkiezing-info__links { gap: 12px; margin: 1rem 0 1.5rem; }
+.lp-link--download .wp-block-button__link::after { content: " \2193"; }
+

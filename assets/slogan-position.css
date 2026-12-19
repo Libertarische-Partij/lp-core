@@ -1,0 +1,14 @@
+/* Positie-editor op het bewerkscherm van een pijler */
+.lp-pos { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.lp-pos__stage { position: relative; width: 340px; max-width: 100%; box-shadow: 6px 6px 0 #222; user-select: none; touch-action: none; cursor: crosshair; }
+.lp-pos__img { display: block; width: 100%; height: auto; }
+.lp-pos__img--empty { aspect-ratio: 1.1; background: #eee; display: flex; align-items: center; justify-content: center; color: #666; }
+.lp-pos .lp-overlay__text { font-size: 17px; padding: 6px 12px; cursor: grab; pointer-events: auto; }
+.lp-pos .lp-overlay__text:empty::before { content: "Tekst op afbeelding"; opacity: .5; }
+.lp-pos.is-dragging .lp-overlay__text { cursor: grabbing; }
+.lp-pos__controls { display: grid; gap: 10px; min-width: 260px; }
+.lp-pos__controls label { display: flex; align-items: center; gap: 8px; }
+.lp-pos__controls input[type=range] { flex: 1; }
+.lp-pos__controls output { width: 2.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.lp-pos__presets { display: grid; grid-template-columns: repeat(3, 36px); gap: 4px; }
+.lp-pos__presets .button { padding: 0; min-height: 30px; line-height: 1; }
