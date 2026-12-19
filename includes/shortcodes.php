@@ -212,7 +212,8 @@ add_shortcode(
 		$tel  = static fn( string $n ): string => 'tel:' . preg_replace( '/[^0-9+]/', '', $n );
 
 		$html  = '<div class="lp-contact">';
-		$html .= '<address><strong>' . esc_html( $o( 'lp_contact_company' ) ) . '</strong><br>' . esc_html( $o( 'lp_contact_street' ) ) . '<br>' . esc_html( trim( $o( 'lp_contact_zipcode' ) . ' ' . $o( 'lp_contact_city' ) ) ) . '</address>';
+		// Alle contactgegevens van de partij in één <address>, ook e-mail en telefoon.
+		$html .= '<address class="lp-contact__org"><p class="lp-contact__adres"><strong>' . esc_html( $o( 'lp_contact_company' ) ) . '</strong><br>' . esc_html( $o( 'lp_contact_street' ) ) . '<br>' . esc_html( trim( $o( 'lp_contact_zipcode' ) . ' ' . $o( 'lp_contact_city' ) ) ) . '</p>';
 		$html .= '<dl>';
 		$html .= $line( 'E-mail', $o( 'lp_contact_email' ), 'mailto:' . $o( 'lp_contact_email' ) );
 		$html .= $line( 'Telefoon', $o( 'lp_contact_landline' ), $tel( $o( 'lp_contact_landline' ) ) );
@@ -222,18 +223,18 @@ add_shortcode(
 		$html .= $line( 'KvK', $o( 'lp_contact_coc_number' ) );
 		$html .= $line( 'Btw', $o( 'lp_contact_vat_number' ) );
 		$html .= $line( 'IBAN', $o( 'lp_contact_bank' ) );
-		$html .= '</dl>';
+		$html .= '</dl></address>';
 
 		foreach ( array( 'press' => 'Perscontact', 'secretariat' => 'Secretariaat' ) as $key => $title ) {
 			$name = $o( "lp_contact_{$key}_name" );
 			if ( '' === $name ) {
 				continue;
 			}
-			$html .= '<h3>' . esc_html( $title ) . '</h3><dl>';
+			$html .= '<h3>' . esc_html( $title ) . '</h3><address><dl>';
 			$html .= $line( 'Naam', trim( $name . ( $o( "lp_contact_{$key}_job_title" ) ? ' (' . $o( "lp_contact_{$key}_job_title" ) . ')' : '' ) ) );
 			$html .= $line( 'E-mail', $o( "lp_contact_{$key}_email" ), 'mailto:' . $o( "lp_contact_{$key}_email" ) );
 			$html .= $line( 'Telefoon', $o( "lp_contact_{$key}_phone" ), $tel( $o( "lp_contact_{$key}_phone" ) ) );
-			$html .= '</dl>';
+			$html .= '</dl></address>';
 		}
 		return $html . '</div>';
 	}

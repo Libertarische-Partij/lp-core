@@ -37,7 +37,8 @@
 .lp-pagination .page-numbers { padding: .5rem .9rem; border: 1px solid currentColor; text-decoration: none; }
 .lp-pagination .page-numbers.current { background: var(--wp--preset--color--accent-3, #03254c); border-color: var(--wp--preset--color--accent-3, #03254c); color: #fff; }
 
-.lp-contact address { font-style: normal; margin-bottom: 1rem; }
+.lp-contact address { font-style: normal; margin: 0; }
+.lp-contact__adres { margin: 0 0 1rem; }
 .lp-contact dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
 .lp-contact dt { font-weight: 600; }
 .lp-contact dd { margin: 0; }
