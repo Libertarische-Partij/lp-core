@@ -48,6 +48,7 @@ require_once LP_CORE_DIR . 'includes/blocks.php';
 require_once LP_CORE_DIR . 'includes/thema-updates.php';
 require_once LP_CORE_DIR . 'includes/klassiek-blok.php';
 require_once LP_CORE_DIR . 'includes/taakplanner.php';
+require_once LP_CORE_DIR . 'includes/vertalingen.php';
 
 register_activation_hook( __FILE__, 'lp_core_activate' );
 register_deactivation_hook( __FILE__, 'lp_core_deactivate' );
