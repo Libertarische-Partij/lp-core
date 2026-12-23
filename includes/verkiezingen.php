@@ -179,7 +179,7 @@ function lp_core_verkiezing_fields_html( array $m, bool $table ): string {
 		array( 'lp-stemmen', 'Uitslag: stemmen', '<input type="number" min="0" step="1" name="lp_stemmen" id="lp-stemmen" value="' . esc_attr( $m['stemmen'] ?? '' ) . '">', 'Aantal stemmen op de LP. Leeg laten als het (nog) niet bekend is.' ),
 		array( 'lp-percentage', 'Uitslag: percentage', '<input type="text" name="lp_percentage" id="lp-percentage" value="' . esc_attr( $m['percentage'] ?? '' ) . '" placeholder="0,15">', 'Zonder %-teken, bijv. 0,15.' ),
 		array( 'lp-zetels', 'Uitslag: zetels', '<input type="number" min="0" step="1" name="lp_zetels" id="lp-zetels" value="' . esc_attr( $m['zetels'] ?? '' ) . '">', '' ),
-		array( 'lp-links', 'Links en downloads', '<textarea name="lp_links" id="lp-links" rows="4" class="large-text" placeholder="Verkiezingsprogramma | https://stemlp.nl/wp-content/uploads/…pdf">' . esc_textarea( $m['links'] ?? '' ) . '</textarea>', 'Eén link per regel: naam | adres. Bijvoorbeeld het verkiezingsprogramma, een manifest of de officiële kandidatenlijst. Verschijnen als knoppen op de verkiezingspagina.' ),
+		array( 'lp-links', 'Links en downloads', '<textarea name="lp_links" id="lp-links" rows="4" class="large-text" placeholder="Verkiezingsprogramma | https://stemlp.nl/wp-content/uploads/…pdf">' . esc_textarea( $m['links'] ?? '' ) . '</textarea><p><button type="button" class="button" id="lp-links-kies">Document uit mediabibliotheek toevoegen</button></p>', 'Eén link per regel: naam | adres. Met de knop kies of upload je een document; het komt er dan zelf bij. Staat er alleen een adres op een regel, dan wordt de titel van het bestand de naam. Verschijnen als knoppen op de verkiezingspagina.' ),
 	);
 	$html = wp_nonce_field( 'lp_core_verkiezing', 'lp_core_verkiezing_nonce', true, false );
 	foreach ( $fields as $f ) {
@@ -204,6 +204,17 @@ add_action(
 	}
 );
 
+/** Naam voor een link zonder naam: de titel van het bestand in de mediabibliotheek, anders de bestandsnaam. */
+function lp_core_link_naam( string $url ): string {
+	$id    = attachment_url_to_postid( $url );
+	$titel = $id ? (string) get_the_title( $id ) : '';
+	if ( '' === $titel ) {
+		$titel = (string) pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_FILENAME );
+	}
+	$titel = trim( preg_replace( '/[-_]+/', ' ', $titel ) );
+	return '' !== $titel ? ucfirst( $titel ) : 'Download';
+}
+
 $lp_core_save_verkiezing = static function ( int $term_id ): void {
 	if ( ! isset( $_POST['lp_core_verkiezing_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['lp_core_verkiezing_nonce'] ), 'lp_core_verkiezing' ) || ! current_user_can( 'manage_categories' ) ) {
 		return;
@@ -223,6 +234,13 @@ $lp_core_save_verkiezing = static function ( int $term_id ): void {
 	$links = array();
 	foreach ( preg_split( '/\R/', (string) wp_unslash( $_POST['lp_links'] ?? '' ) ) as $line ) {
 		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		// Alleen een adres (bijv. geplakt uit de mediabibliotheek): de titel van het bestand wordt de naam.
+		if ( 1 === count( $parts ) && preg_match( '~^https?://~i', $parts[0] ) ) {
+			$parts = array( lp_core_link_naam( $parts[0] ), $parts[0] );
+		}
+		if ( 2 === count( $parts ) && '' === $parts[0] && '' !== $parts[1] ) {
+			$parts[0] = lp_core_link_naam( $parts[1] );
+		}
 		if ( 2 === count( $parts ) && '' !== $parts[0] && '' !== esc_url_raw( $parts[1] ) ) {
 			$links[] = sanitize_text_field( $parts[0] ) . ' | ' . esc_url_raw( $parts[1] );
 		}
@@ -648,5 +666,21 @@ add_filter(
 			$items[] = '<li><a href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a>' . ( $nr ? ' — nummer ' . (int) $nr : '' ) . '</li>';
 		}
 		return $items ? $content . '<div class="lp-kandidaat-lijsten"><h2 class="wp-block-heading">Kandidaat voor</h2><ul>' . implode( '', $items ) . '</ul></div>' : $content;
+	}
+);
+
+/* Knop "Document uit mediabibliotheek toevoegen" bij Links en downloads. */
+add_action(
+	'admin_enqueue_scripts',
+	static function (): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'verkiezing' !== $screen->taxonomy ) {
+			return;
+		}
+		wp_enqueue_media();
+		wp_add_inline_script(
+			'media-editor',
+			"jQuery(function($){\$(document).on('click','#lp-links-kies',function(e){e.preventDefault();var f=wp.media({title:'Document voor deze verkiezing',button:{text:'Toevoegen'},multiple:true});f.on('select',function(){var t=\$('#lp-links'),v=t.val().replace(/\\s+$/,'');f.state().get('selection').each(function(a){a=a.toJSON();v+=(v?'\\n':'')+(a.title||a.filename).replace(/[-_]+/g,' ')+' | '+a.url;});t.val(v);});f.open();});});"
+		);
 	}
 );
